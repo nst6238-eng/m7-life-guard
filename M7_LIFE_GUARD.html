@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>M-7 LIFE GUARD</title>
+<style>
+:root{--bg:#0d1421;--panel:#151f30;--line:#2a3850;--text:#edf3fb;--muted:#9eacc0;--accent:#8bd3c7;--danger:#ffb4a9}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0d1421,#111d2c);color:var(--text);font:15px system-ui,-apple-system,"Noto Sans TC",sans-serif;min-height:100vh}
+.wrap{max-width:920px;margin:auto;padding:26px 16px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}.brand{letter-spacing:.18em;font-size:12px;color:var(--accent)}h1{font-size:25px;letter-spacing:.06em;margin:7px 0}.sub{color:var(--muted);font-size:13px}.tag{border:1px solid var(--line);border-radius:99px;padding:7px 11px;color:var(--muted);font-size:11px}
+.card{background:rgba(21,31,48,.94);border:1px solid var(--line);border-radius:18px;padding:22px;margin:15px 0;box-shadow:0 15px 40px #0002}.card h2{font-size:16px;margin:0 0 17px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:12px;color:var(--muted)}input,textarea{width:100%;background:#0e1725;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);font:inherit;outline:none}input:focus,textarea:focus{border-color:var(--accent)}textarea{min-height:86px;resize:vertical}button{border:0;border-radius:10px;padding:12px 16px;font:600 14px system-ui;cursor:pointer;background:var(--accent);color:#10212a}button.secondary{background:#26364d;color:var(--text);border:1px solid var(--line)}button.danger{background:#402b32;color:#ffd9d3;border:1px solid #69424b}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}.notice{font-size:12px;line-height:1.6;color:var(--muted);margin-top:12px}.status{padding:10px 12px;border-radius:10px;background:#101a29;color:var(--accent);font-size:13px;margin-top:12px;white-space:pre-wrap}.hidden{display:none!important}.auth{max-width:470px;margin:36px auto}.qrwrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.qrbox{background:white;border-radius:12px;padding:12px;min-width:180px;min-height:180px;display:grid;place-items:center}.qrbox img{max-width:180px}.small{font-size:11px;color:var(--muted)}.footer{color:#718198;text-align:center;font-size:11px;margin-top:30px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.card{padding:17px}.top{align-items:flex-start}.tag{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><div><div class="brand">M-7 / LIFE GUARD</div><h1>個人緊急資訊系統</h1><div class="sub">Personal Emergency Information</div></div><div class="tag">PRIVATE PROFILE</div></header>
+
+  <section id="authPanel" class="card auth">
+    <h2>登入 / 建立帳號</h2>
+    <div class="field"><label>電子郵件 Email</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
+    <div class="field" style="margin-top:12px"><label>密碼 Password</label><input id="password" type="password" autocomplete="current-password" placeholder="至少 6 個字元"></div>
+    <div class="actions"><button id="signupBtn">建立帳號</button><button id="loginBtn" class="secondary">登入</button><button id="googleBtn" class="secondary">使用 Google 登入</button></div>
+    <div id="authStatus" class="status" aria-live="polite">請先登入或建立帳號。</div>
+    <p class="notice">帳號由 Firebase Authentication 管理；個人資料儲存在你的 Firebase Firestore。請勿使用真實敏感資料測試，先用虛構資料確認功能。</p>
+  </section>
+
+  <main id="appPanel" class="hidden">
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">我的資料 My Profile</h2><button id="logoutBtn" class="secondary">登出</button></div>
+      <p class="notice">目前登入帳號：<span id="userEmail"></span></p>
+      <div class="grid">
+        <div class="field"><label>姓名 Full name</label><input id="fullName" maxlength="80"></div>
+        <div class="field"><label>識別代號 ID（選填）</label><input id="identifier" maxlength="40"></div>
+        <div class="field"><label>出生日期 Date of birth</label><input id="birthDate" type="date"></div>
+        <div class="field"><label>血型 Blood type</label><input id="bloodType" maxlength="10" placeholder="例如：O+（不確定可留空）"></div>
+        <div class="field full"><label>過敏資訊 Allergies</label><textarea id="allergies" maxlength="1000" placeholder="沒有或不確定可留空"></textarea></div>
+        <div class="field full"><label>重要醫療備註 Medical notes</label><textarea id="medicalNotes" maxlength="1500"></textarea></div>
+        <div class="field"><label>緊急聯絡人 Emergency contact</label><input id="contactName" maxlength="80"></div>
+        <div class="field"><label>緊急聯絡電話 Contact phone</label><input id="contactPhone" maxlength="40"></div>
+        <div class="field full"><label>其他備註 Other notes</label><textarea id="otherNotes" maxlength="1000"></textarea></div>
+      </div>
+      <div class="actions"><button id="saveBtn">儲存資料</button><button id="reloadBtn" class="secondary">重新載入</button></div>
+      <div id="saveStatus" class="status" aria-live="polite">登入後可編輯個人資料。</div>
+    </section>
+    <section class="card">
+      <h2>緊急 QR Code</h2>
+      <p class="notice">QR Code 會直接包含你勾選的文字資訊。任何掃描到 QR Code 的人都可能讀取內容。請只選擇願意公開的資訊，測試時使用虛構資料。</p>
+      <div class="grid">
+        <div class="field full"><label><input type="checkbox" id="qrName" checked style="width:auto"> 姓名</label></div>
+        <div class="field full"><label><input type="checkbox" id="qrBlood"> 血型</label></div>
+        <div class="field full"><label><input type="checkbox" id="qrAllergies"> 過敏資訊</label></div>
+        <div class="field full"><label><input type="checkbox" id="qrContact"> 緊急聯絡人與電話</label></div>
+      </div>
+      <div class="actions"><button id="makeQrBtn" class="secondary">產生 QR Code</button><button id="downloadQrBtn" class="secondary" disabled>下載 QR Code</button></div>
+      <div class="qrwrap" style="margin-top:16px"><div id="qr" class="qrbox"><span class="small" style="color:#526174">QR 預覽</span></div><div class="small">QR Code 僅包含你選取的欄位，不會包含登入密碼或帳號資料。</div></div>
+    </section>
+  </main>
+  <div class="footer">M-7 LIFE GUARD · Demo build · Protect your information</div>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA1meN5LNQiMUDrm5-6k-XT-ZVr54Bn6dA",
+  authDomain: "m7-life-guard.firebaseapp.com",
+  projectId: "m7-life-guard",
+  storageBucket: "m7-life-guard.firebasestorage.app",
+  messagingSenderId: "735858407363",
+  appId: "1:735858407363:web:5a3d794069c7d313396f76",
+  measurementId: "G-NTMNGBL9G2"
+};
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const fields=["fullName","identifier","birthDate","bloodType","allergies","medicalNotes","contactName","contactPhone","otherNotes"];
+let currentUser=null, qrDataUrl=null;
+function status(id,msg){$(id).textContent=msg}
+function values(){const o={};fields.forEach(k=>o[k]=$(k).value.trim());return o}
+function fill(o={}){fields.forEach(k=>$(k).value=o[k]||"")}
+$("signupBtn").onclick=async()=>{try{status("authStatus","正在建立帳號…");await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);status("authStatus","帳號建立成功！")}catch(e){status("authStatus",e.message)}};
+$("loginBtn").onclick=async()=>{try{status("authStatus","正在登入…");await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){status("authStatus",e.message)}};
+$("googleBtn").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){status("authStatus",e.message)}};
+$("logoutBtn").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async user=>{currentUser=user;$("authPanel").classList.toggle("hidden",!!user);$("appPanel").classList.toggle("hidden",!user);if(user){$("userEmail").textContent=user.email||"Google account";await loadProfile()}});
+async function loadProfile(){try{const snap=await getDoc(doc(db,"users",currentUser.uid));fill(snap.exists()?snap.data():{});status("saveStatus",snap.exists()?"已載入你的資料。":"尚未建立個人資料，填寫後按「儲存資料」。")}catch(e){status("saveStatus","載入失敗："+e.message+"\\n請確認 Firestore Rules 已發布。")}}
+$("saveBtn").onclick=async()=>{try{const data=values();await setDoc(doc(db,"users",currentUser.uid),{...data,updatedAt:serverTimestamp()},{merge:true});status("saveStatus","資料已儲存。只有登入此帳號的使用者可依目前 Firestore 規則讀取。")}catch(e){status("saveStatus","儲存失敗："+e.message)}};
+$("reloadBtn").onclick=loadProfile;
+$("makeQrBtn").onclick=()=>{const d=values(),parts=[];if($("qrName").checked&&d.fullName)parts.push("姓名："+d.fullName);if($("qrBlood").checked&&d.bloodType)parts.push("血型："+d.bloodType);if($("qrAllergies").checked&&d.allergies)parts.push("過敏："+d.allergies);if($("qrContact").checked&&(d.contactName||d.contactPhone))parts.push("緊急聯絡人："+d.contactName+" "+d.contactPhone);if(!parts.length){alert("請至少選擇一項有填寫的資料。");return}const payload="M-7 LIFE GUARD\\n"+parts.join("\\n");const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=img.width;c.height=img.height;c.getContext("2d").drawImage(img,0,0);qrDataUrl=c.toDataURL("image/png");$("qr").innerHTML="";$("qr").appendChild(img);$("downloadQrBtn").disabled=false};img.src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(payload)};
+$("downloadQrBtn").onclick=()=>{if(!qrDataUrl)return;const a=document.createElement("a");a.href=qrDataUrl;a.download="M7-LIFE-GUARD-QR.png";a.click()};
+</script>
+</body>
+</html>
